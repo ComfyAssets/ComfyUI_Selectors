@@ -1,57 +1,57 @@
-# Compatibilità ComfyUI-Selectors - Aggiornamento 2026
+# ComfyUI-Selectors Compatibility Update - 2026
 
-## Problemi Risolti
+## Issues Fixed
 
-### ✅ Import Path Obsoleti
-- **Problema**: I file JavaScript usavano percorsi relativi non più validi nelle nuove versioni di ComfyUI
-- **Soluzione**: Aggiornati tutti i percorsi da `../../scripts/app.js` a `../../../scripts/app.js`
-- **File modificati**: 
+### ✅ Outdated Import Paths
+- **Issue**: JavaScript files used relative paths no longer valid in newer ComfyUI versions
+- **Solution**: Updated all paths from `../../scripts/app.js` to `../../../scripts/app.js`
+- **Files modified**: 
   - `web/seed_history_ui.js`
   - `web/width_height_swap.js` 
   - `web/extensions/dimension_selectors.js`
 
-### ✅ ctx.roundRect() Deprecato
-- **Problema**: `ctx.roundRect()` non è supportato nelle nuove versioni di Canvas API
-- **Soluzione**: Sostituito con implementazione compatibile usando `arcTo()` e `lineTo()`
-- **File modificati**: `web/width_height_swap.js`
+### ✅ Deprecated ctx.roundRect()
+- **Issue**: `ctx.roundRect()` not supported in newer Canvas API versions
+- **Solution**: Replaced with compatible implementation using `arcTo()` and `lineTo()`
+- **Files modified**: `web/width_height_swap.js`
 
-### ✅ Codice Duplicato
-- **Problema**: Due file simili per dimension selectors causavano conflitti
-- **Soluzione**: Rimosso file duplicato `/web/extensions/dimension_selectors.js`
-- **File mantenuto**: `/web/js/dimension_selectors.js`
+### ✅ Code Duplication
+- **Issue**: Two similar dimension selector files causing conflicts
+- **Solution**: Removed duplicate file `/web/extensions/dimension_selectors.js`
+- **File kept**: `/web/js/dimension_selectors.js`
 
-### ✅ Gestione Eventi Ottimizzata
-- **Problema**: Uso intensivo di `setTimeout` e `setInterval` causava performance issues
-- **Soluzione**: 
-  - Sostituito `setTimeout` con `requestAnimationFrame` per init
-  - Aggiunto `MutationObserver` per monitoring efficiente dei valori
-  - Ridotto frequenza polling da 1000ms a 2000ms come fallback
-  - Migliorato cleanup delle risorse
-- **File modificati**: `web/seed_history_ui.js`
+### ✅ Optimized Event Handling
+- **Issue**: Heavy use of `setTimeout` and `setInterval` causing performance issues
+- **Solution**: 
+  - Replaced `setTimeout` with `requestAnimationFrame` for init
+  - Added `MutationObserver` for efficient value monitoring
+  - Reduced polling frequency from 1000ms to 2000ms as fallback
+  - Improved resource cleanup
+- **Files modified**: `web/seed_history_ui.js`
 
-## Compatibilità Verificata
+## Verified Compatibility
 
-Questi aggiornamenti rendono il nodo compatibile con:
+These updates make the node compatible with:
 - ComfyUI v0.3.0+
 - Node.js v18+
-- Browser moderni con supporto ES6+
+- Modern browsers with ES6+ support
 
-## Note per il Futuro
+## Future Notes
 
-1. **Testing**: Si raccomanda di testare i nodi con l'ultima versione di ComfyUI
-2. **Monitoraggio**: Controllare la console JavaScript per eventuali nuovi warning
-3. **Manutenzione**: Considerare aggiornamenti periodici ogni 6-12 mesi
+1. **Testing**: Recommended to test nodes with latest ComfyUI version
+2. **Monitoring**: Check JavaScript console for any new warnings
+3. **Maintenance**: Consider periodic updates every 6-12 months
 
-## Comandi per Test
+## Test Commands
 
 ```bash
-# Riavvia ComfyUI dopo l'aggiornamento
+# Restart ComfyUI after update
 python main.py --listen 0.0.0.0
 
-# Controlla la console per errori JavaScript
-# Apri: http://localhost:8188 e verifica i nodi comfyassets/
+# Check console for JavaScript errors
+# Open: http://localhost:8188 and verify comfyassets/ nodes
 ```
 
 ## Backup
 
-Prima dell'aggiornamento è stato creato un backup dello stato originale per eventuale rollback.
+A backup of the original state was created before the update for potential rollback.
