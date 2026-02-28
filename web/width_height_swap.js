@@ -1,5 +1,5 @@
 // ComfyUI_Selectors - Width Height Node with Swap Button
-import { app } from "../../scripts/app.js";
+import { app } from "../../../scripts/app.js";
 
 app.registerExtension({
   name: "comfyassets.WidthHeightSwap",
@@ -97,7 +97,18 @@ app.registerExtension({
         // Button background
         ctx.fillStyle = "rgba(100,100,100,0.8)";
         ctx.beginPath();
-        ctx.roundRect(swapButtonX, swapButtonY, swapButtonSize, swapButtonSize, 2);
+        // Use standard arc and lineTo instead of roundRect for compatibility
+        const radius = 2;
+        ctx.moveTo(swapButtonX + radius, swapButtonY);
+        ctx.lineTo(swapButtonX + swapButtonSize - radius, swapButtonY);
+        ctx.arcTo(swapButtonX + swapButtonSize, swapButtonY, swapButtonX + swapButtonSize, swapButtonY + radius, radius);
+        ctx.lineTo(swapButtonX + swapButtonSize, swapButtonY + swapButtonSize - radius);
+        ctx.arcTo(swapButtonX + swapButtonSize, swapButtonY + swapButtonSize, swapButtonX + swapButtonSize - radius, swapButtonY + swapButtonSize, radius);
+        ctx.lineTo(swapButtonX + radius, swapButtonY + swapButtonSize);
+        ctx.arcTo(swapButtonX, swapButtonY + swapButtonSize, swapButtonX, swapButtonY + swapButtonSize - radius, radius);
+        ctx.lineTo(swapButtonX, swapButtonY + radius);
+        ctx.arcTo(swapButtonX, swapButtonY, swapButtonX + radius, swapButtonY, radius);
+        ctx.closePath();
         ctx.fill();
         
         // Button border

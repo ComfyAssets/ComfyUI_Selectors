@@ -1,5 +1,5 @@
 // ComfyUI_Selectors - Seed History with Tracking UI
-import { app } from "../../scripts/app.js";
+import { app } from "../../../scripts/app.js";
 
 app.registerExtension({
   name: "comfyassets.SeedHistory",
@@ -69,10 +69,10 @@ app.registerExtension({
         };
 
         // Hook into seed widget callbacks to track all changes
-        // Use setTimeout to ensure widgets are fully initialized
-        setTimeout(() => {
+        // Use requestAnimationFrame for better performance than setTimeout
+        requestAnimationFrame(() => {
           this.setupSeedWidgetCallbacks();
-        }, 100);
+        });
         
         // Also hook directly into widget value changes using LiteGraph
         const originalOnWidgetChange = this.onWidgetChange;
@@ -111,12 +111,17 @@ app.registerExtension({
           }
         };
 
-        // Cleanup interval on node removal
+        // Cleanup interval and observer on node removal
         const originalOnRemoved = this.onRemoved;
         this.onRemoved = function () {
           if (this.seedValueWatcher) {
             clearInterval(this.seedValueWatcher);
             this.seedValueWatcher = null;
+          }
+          
+          if (this.seedValueObserver) {
+            this.seedValueObserver.disconnect();
+            this.seedValueObserver = null;
           }
           
           // Clean up deduplication tracking
@@ -157,14 +162,31 @@ app.registerExtension({
 
         // Note: Simplified to only use value monitoring and onWidgetChange to prevent multiple triggers
 
-        // Monitor for value changes that might not trigger callback
-        this.seedValueWatcher = setInterval(() => {
-          if (seedWidget.value !== this.lastSeedValue) {
-            console.log(`[SeedHistory] Detected seed value change: ${this.lastSeedValue} -> ${seedWidget.value}`);
-            this.lastSeedValue = seedWidget.value;
-            this.addSeedToHistory(seedWidget.value);
-          }
-        }, 1000);
+        // Monitor for value changes using MutationObserver for better performance
+        if (seedWidget.element) {
+          this.seedValueObserver = new MutationObserver(() => {
+            if (seedWidget.value !== this.lastSeedValue) {
+              console.log(`[SeedHistory] Detected seed value change: ${this.lastSeedValue} -> ${seedWidget.value}`);
+              this.lastSeedValue = seedWidget.value;
+              this.addSeedToHistory(seedWidget.value);
+            }
+          });
+          
+          this.seedValueObserver.observe(seedWidget.element, {
+            attributes: true,
+            attributeFilter: ['value'],
+            subtree: true
+          });
+        } else {
+          // Fallback: use minimal polling if element not available
+          this.seedValueWatcher = setInterval(() => {
+            if (seedWidget.value !== this.lastSeedValue) {
+              console.log(`[SeedHistory] Detected seed value change: ${this.lastSeedValue} -> ${seedWidget.value}`);
+              this.lastSeedValue = seedWidget.value;
+              this.addSeedToHistory(seedWidget.value);
+            }
+          }, 2000); // Reduced frequency
+        }
 
         // Note: Removed custom beforeQueued implementation to prevent duplicate increment/decrement operations
         // ComfyUI handles increment/decrement/randomize internally, we just monitor the value changes
